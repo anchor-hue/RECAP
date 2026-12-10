@@ -52,11 +52,6 @@ python scripts/run_pxd046627.py --device cuda:0
 python scripts/analyze_pxd046627.py
 ```
 
-The runs use seeds `2021`, `2022`, and `2023`, `z_score` normalization and a
-single Dirichlet concentration of `0.3`. RECAP uses the mixture protein
-abundances for unlabeled adaptation. The scoring script reads the predefined
-cell-count fractions after inference and reports Pearson correlation, CCC,
-MAE, RMSE and species-specific signed bias on the original fraction scale.
 
 Per-seed outputs and the pooled summaries are under
 `results/physical/pxd046627/`. To run one seed, use `python run_recap.py physical --seed 2021 --device cuda:0`.
