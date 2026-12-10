@@ -1,0 +1,52 @@
+{
+  "source": "https://www.iprox.cn/page/project.html?id=IPX0007430000",
+  "subproject": "IPX0007430002",
+  "source_sha256": {
+    "experimental_design.xlsx": "1790f9a8014f04aa9c936c584fedcc41edc126e93c1d43a24ea574880f8e4715",
+    "proteinGroups.txt": "b8d0e6e2215401ddfbad505e08c225ade089b4e1523f4a7c8eb7603a8a4e51b9"
+  },
+  "source_protein_rows": 3603,
+  "maxquant_flagged_protein_rows": 98,
+  "missing_or_duplicate_protein_id_rows": 0,
+  "retained_proteins": 2881,
+  "reference_samples": [
+    "SA0-100_B1",
+    "SA0-100_B2",
+    "SA0-100_B3",
+    "SA100-0_B1",
+    "SA100-0_B2",
+    "SA100-0_B3"
+  ],
+  "target_samples": [
+    "SA10-90_B1",
+    "SA10-90_B2",
+    "SA10-90_B3",
+    "SA20-80_B1",
+    "SA20-80_B2",
+    "SA20-80_B3",
+    "SA30-70_B1",
+    "SA30-70_B2",
+    "SA30-70_B3",
+    "SA40-60_B1",
+    "SA40-60_B2",
+    "SA40-60_B3",
+    "SA50-50_B1",
+    "SA50-50_B2",
+    "SA50-50_B3",
+    "SA60-40_B1",
+    "SA60-40_B2",
+    "SA60-40_B3",
+    "SA70-30_B1",
+    "SA70-30_B2",
+    "SA70-30_B3",
+    "SA80-20_B1",
+    "SA80-20_B2",
+    "SA80-20_B3",
+    "SA90-10_B1",
+    "SA90-10_B2",
+    "SA90-10_B3"
+  ],
+  "technical_aggregation": "median of three LFQ values with missing entries encoded as zero",
+  "minimum_pure_biological_replicates_in_either_species": 2,
+  "reference_sd_ddof": 0
+}

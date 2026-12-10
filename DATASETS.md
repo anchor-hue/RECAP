@@ -28,11 +28,44 @@ Processed inputs and ground-truth files are organized under `data/benchmarks/`. 
 
 ## 3. Experimental and Spatial Validation
 
-### ProteoMixture
+### Microbial cell-count mixtures (PXD046627)
 
-The ProteoMixture benchmark contains ten experimentally prepared physical mixtures with predefined component proportions and 6,129 proteins: five Tumor–Stroma mixtures and five Tumor–Lymphocyte mixtures. The original data are available through [PRIDE PXD044157](https://www.omicsdi.org/dataset/pride/PXD044157).
+[Shi et al. (2024)](https://doi.org/10.1021/acs.jproteome.3c00714) prepared
+mixtures of *Synechococcus elongatus* and *Azotobacter vinelandii* at
+predefined ratios by cell count and measured their proteomes by LC–MS/MS.
+We use iProX subproject `IPX0007430002` from
+[PXD046627 (iProX project IPX0007430000)](https://www.iprox.cn/page/project.html?id=IPX0007430000).
+Three pure biological replicates per species form the six-sample reference.
+The 27 target mixtures span 10% to 90% *S. elongatus*, with three biological
+replicates per fraction. These predefined fractions serve as the composition
+truth. The physical experiment evaluates species fractions.
 
-The current fraction-recovery experiment uses all six pure profiles as the reference and fixes the random seed at 2021. The processed inputs are available under `data/proteomixture/all_pure_reference/`.
+We encode missing MaxQuant LFQ intensities as zero and take the median over
+three technical replicates per biological sample. We exclude reverse hits,
+potential contaminants, and protein groups identified only by site. We retain
+2,881 protein groups with a positive median LFQ intensity in at least two
+pure samples of either species and a reference standard deviation greater
+than `1e-8`. Both input matrices are first transformed with pure-reference
+statistics. RECAP then independently z-scores each protein in the reference
+and target matrices. The mixture fractions are used only by the scoring
+script.
+
+The ready-to-run files are under [`data/pxd046627/`](data/pxd046627/). The two
+expression matrices are gzip-compressed CSVs and are read directly by the
+runner. To regenerate them, unpack `proteinGroups.txt` from the
+[MaxQuant modelling results archive](https://download.iprox.cn/IPX0007430000/IPX0007430002/MaxQuant%20results_modelling.zip)
+and extract the workbook from the
+[experimental design archive](https://download.iprox.cn/IPX0007430000/IPX0007430002/Experimental-design-table_cell%20mixes%20for%20modelling.xlsx.zip).
+Place the table and workbook together with the names `proteinGroups.txt` and
+`experimental_design.xlsx`, then run:
+
+```bash
+python scripts/prepare_pxd046627.py --source-dir /path/to/source --out-dir /path/to/prepared
+```
+
+[`preparation.json`](data/pxd046627/preparation.json) records the source
+checksums and sample IDs. See the [README](README.md#experimental-microbial-mixtures-pxd046627)
+for the manuscript training and scoring commands.
 
 ### SCPro
 

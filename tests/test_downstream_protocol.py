@@ -28,17 +28,20 @@ class DownstreamProtocolTests(unittest.TestCase):
             self.runner.main()
         return pipeline.call_args.args[0], pipeline.return_value.fit_from_files.call_args.kwargs
 
-    def test_proteomixture_uses_all_pure_reference_without_second_z_score(self):
-        config, inputs = self.run_with_mock_pipeline(
-            "physical", "--design", "all_pure_reference", "--seed", "2021"
-        )
-        self.assertEqual(config.seed, 2021)
-        self.assertEqual(config.normalize, "none")
-        self.assertEqual(config.dirichlet_alphas, [0.3])
-        self.assertEqual(config.dirichlet_alpha_weights, [1.0])
-        self.assertEqual(Path(inputs["ref_path"]).name, "reference_expression.csv")
-        self.assertEqual(Path(inputs["ref_path"]).parent.name, "all_pure_reference")
-        self.assertIsNone(inputs["target_expression_path"])
+    def test_microbial_mixtures_match_the_three_seed_manuscript_protocol(self):
+        for seed in (2021, 2022, 2023):
+            with self.subTest(seed=seed):
+                config, inputs = self.run_with_mock_pipeline("physical", "--seed", str(seed))
+                self.assertEqual(config.seed, seed)
+                self.assertEqual(config.normalize, "z_score")
+                self.assertEqual(config.dirichlet_alphas, [0.3])
+                self.assertEqual(config.dirichlet_alpha_weights, [1.0])
+                self.assertEqual(config.target_type, "real")
+                self.assertEqual(Path(inputs["ref_path"]).name, "reference_expression.csv.gz")
+                self.assertEqual(Path(inputs["ref_path"]).parent.name, "pxd046627")
+                self.assertEqual(Path(inputs["spatial_path"]).name, "target_expression.csv.gz")
+                self.assertIsNone(inputs["target_fraction_path"])
+                self.assertIsNone(inputs["target_expression_path"])
 
     def test_scpro_keeps_original_model_normalization(self):
         config, inputs = self.run_with_mock_pipeline(
@@ -47,15 +50,6 @@ class DownstreamProtocolTests(unittest.TestCase):
         self.assertEqual(config.normalize, "z_score")
         self.assertEqual(config.dirichlet_alphas, [0.1, 0.2, 0.3])
         self.assertEqual(Path(inputs["ref_path"]).parent.name, "immune9")
-
-    def test_proteomixture_rejects_other_seeds(self):
-        with patch.object(sys, "argv", [
-            "run_recap.py", "physical", "--design", "all_pure_reference",
-            "--seed", "2022",
-        ]):
-            with self.assertRaisesRegex(ValueError, "fixed random seed 2021"):
-                self.runner.main()
-
 
 if __name__ == "__main__":
     unittest.main()

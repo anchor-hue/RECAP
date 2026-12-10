@@ -38,22 +38,29 @@ python scripts/summarize_benchmarks.py --seeds "$benchmark_seeds"
 
 For multiple GPUs, use `--devices cuda:0,cuda:1`.
 
-## Physical ProteoMixture analysis
+## Experimental microbial mixtures (PXD046627)
 
-The packaged `all_pure_reference` design uses all six pure profiles (two per
-component) as the reference and ten measured mixtures as targets.
+The packaged experiment uses six pure reference profiles (three per species)
+from *Synechococcus elongatus* and *Azotobacter vinelandii* and 27 measured
+mixtures at nine predefined cell-count fractions. See [DATASETS.md](DATASETS.md#microbial-cell-count-mixtures-pxd046627)
+for the original data and input preparation.
 
-Run the model and summarize fraction recovery without generating figures:
+Run the three manuscript seeds and score the fractions:
 
 ```bash
-python scripts/run_proteomixture.py --device cuda:0
-python scripts/analyze_proteomixture.py
+python scripts/run_pxd046627.py --device cuda:0
+python scripts/analyze_pxd046627.py
 ```
 
-Model outputs are written to `results/physical/all_pure_reference/seed_2021/`;
-fraction summaries are written to `results/physical/analysis_output_fraction_only/`.
-The predefined mixture proportions are the fraction-recovery endpoint; the
-measured mixtures have no independent cell-type-resolved expression truth.
+The runs use seeds `2021`, `2022`, and `2023`, `z_score` normalization and a
+single Dirichlet concentration of `0.3`. RECAP uses the mixture protein
+abundances for unlabeled adaptation. The scoring script reads the predefined
+cell-count fractions after inference and reports Pearson correlation, CCC,
+MAE, RMSE and species-specific signed bias on the original fraction scale.
+
+Per-seed outputs and the pooled summaries are under
+`results/physical/pxd046627/`. To run one seed, use `python run_recap.py physical --seed 2021 --device cuda:0`.
+The scoring command uses all three seeds.
 
 ## SCPro spatial analysis
 

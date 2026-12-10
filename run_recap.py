@@ -10,7 +10,6 @@ from recap import DAProDeconvConfig, DAProDeconvPipeline
 
 
 ROOT = Path(__file__).resolve().parent
-PHYSICAL_DESIGNS = ("all_pure_reference",)
 SCPRO_MODES = ("immune9", "treg8", "main14")
 
 
@@ -18,7 +17,6 @@ def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("experiment", choices=("benchmark", "physical", "scpro", "custom"))
     p.add_argument("--dataset", help="Benchmark name from data/benchmark_manifest.json")
-    p.add_argument("--design", choices=PHYSICAL_DESIGNS)
     p.add_argument("--mode", choices=SCPRO_MODES)
     p.add_argument("--ref", type=Path, help="Custom reference expression CSV")
     p.add_argument("--ref-metadata", type=Path, help="Custom reference labels CSV")
@@ -46,16 +44,13 @@ def resolve_inputs(args: argparse.Namespace) -> dict:
             "celltype_col": row["celltype_col"], "name": row["name"],
         }
     if args.experiment == "physical":
-        if not args.design:
-            raise ValueError("physical requires --design")
-        directory = ROOT / "data/proteomixture" / args.design
+        directory = ROOT / "data/pxd046627"
         return {
-            "ref": directory / "reference_expression.csv",
+            "ref": directory / "reference_expression.csv.gz",
             "metadata": directory / "reference_labels.csv",
-            "target": directory / "target_expression.csv",
-            "fractions": directory / "target_fractions.csv",
-            "expression": None,
-            "celltype_col": "CellType", "name": args.design,
+            "target": directory / "target_expression.csv.gz",
+            "fractions": None, "expression": None,
+            "celltype_col": "CellType", "name": "pxd046627",
         }
     if args.experiment == "scpro":
         if not args.mode:
@@ -79,8 +74,6 @@ def resolve_inputs(args: argparse.Namespace) -> dict:
 
 def main() -> None:
     args = parser().parse_args()
-    if args.experiment == "physical" and args.seed != 2021:
-        raise ValueError("ProteoMixture uses the fixed random seed 2021")
     inputs = resolve_inputs(args)
     for key in ("ref", "metadata", "target", "fractions", "expression"):
         path = inputs[key]
@@ -91,9 +84,7 @@ def main() -> None:
     cfg = DAProDeconvConfig(
         seed=args.seed, device=args.device, dirichlet_alphas=alphas,
         dirichlet_alpha_weights=[1.0 / len(alphas)] * len(alphas),
-        # ProteoMixture inputs already share one reference-fitted z-score.
-        # Skip only the model's second, separate normalization of each table.
-        normalize="none" if args.experiment == "physical" else "z_score",
+        normalize="z_score",
         target_type=(
             "simulated" if args.experiment == "benchmark"
             or (args.experiment == "custom" and inputs["expression"] is not None)
